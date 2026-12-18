@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NetSim · Live Network Switch Simulator</title>
+  <meta name="description" content="An interactive network simulator: 8 devices, one switch, every link visible and working. Watch ARP, MAC learning, flooding and unicast forwarding live." />
+  <meta name="author" content="Abhrajyoti Dutta" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Cpath d='M12 20h40M12 44h40M32 20v24' stroke='%2322d3ee' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%2334d399'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Ambient Background Layers -->
+  <div class="bg-orb orb-a"></div>
+  <div class="bg-orb orb-b"></div>
+  <div class="bg-orb orb-c"></div>
+  <div class="bg-grid"></div>
+
+  <!-- =========================================================
+       VIEW 1: HIGH-GRAPHICS LANDING INTERFACE (SHOWN FIRST)
+       ========================================================= -->
+  <div id="landingView" class="landing-view">
+    <canvas id="heroCanvas" aria-hidden="true"></canvas>
+
+    <!-- Sticky Navigation Bar -->
+    <nav class="land-nav">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64">
+            <path d="M12 20h40M12 44h40M32 20v24" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="32" cy="32" r="7" fill="#34d399"/>
+          </svg>
+        </div>
+        <div>
+          <span class="nav-title">NetSim <span>Switch Lab</span></span>
+          <span class="nav-sub">Interactive Layer-2 LAN Switch Visualizer</span>
+        </div>
+      </div>
+
+      <div class="nav-links">
+        <a href="#protocols">Protocols</a>
+        <a href="#features">Capabilities</a>
+        <a href="#fleet">Devices</a>
+        <button type="button" class="btn-launch nav-cta" data-open-sim>
+          <span class="btn-glow"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          <span>Launch Simulator</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="hero-badge">
+          <i class="dot ok"></i>
+          <span>REAL-TIME 8-PORT GIGABIT SWITCH ENGINE</span>
+        </div>
+
+        <h1 class="hero-title">
+          Watch How a <span class="grad-text">Live Network Switch</span> Thinks &amp; Routes Packets
+        </h1>
+
+        <p class="hero-desc">
+          Explore an interactive Local Area Network with 8 connected endpoints, animated 1 Gbps full-duplex cables, live ARP discovery, dynamic MAC address learning, unicast forwarding, and real-time packet telemetry.
+        </p>
+
+        <div class="hero-actions">
+          <button type="button" class="btn-launch hero-cta" data-open-sim>
+            <span class="btn-glow"></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            <span>Open Simulator</span>
+          </button>
+          <a href="#features" class="btn-outline">Explore Features</a>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="metric">
+            <b class="mono">8 Ports</b>
+            <span>1 Gbps Full-Duplex</span>
+          </div>
+          <div class="metric">
+            <b class="mono">5 Types</b>
+            <span>Animated Frames</span>
+          </div>
+          <div class="metric">
+            <b class="mono">Live MAC</b>
+            <span>Auto-Learning Table</span>
+          </div>
+          <div class="metric">
+            <b class="mono">0 Delay</b>
+            <span>100% Browser Run</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Holographic Preview Card -->
+      <div class="hero-visual">
+        <div class="holo-card" data-open-sim title="Click to open the full NetSim Simulator">
+          <div class="holo-top">
+            <div class="win-dots"><i></i><i></i><i></i></div>
+            <span class="mono">NETSIM SW-8 // LIVE PREVIEW</span>
+            <span class="live-chip"><i class="dot ok"></i>READY</span>
+          </div>
+
+          <svg class="holo-svg" viewBox="0 0 540 330" role="img" aria-label="Animated preview of 8 devices connected to an 8-port switch">
+            <defs>
+              <linearGradient id="hSwGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#25396d"/>
+                <stop offset="100%" stop-color="#0d162c"/>
+              </linearGradient>
+              <radialGradient id="hCoreGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(34,211,238,0.28)"/>
+                <stop offset="100%" stop-color="rgba(34,211,238,0)"/>
+              </radialGradient>
+              <filter id="hGlow" x="-80%" y="-80%" width="260%" height="260%">
+                <feGaussianBlur stdDeviation="3.2" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+
+            <!-- Center Glow -->
+            <ellipse cx="270" cy="165" rx="190" ry="88" fill="url(#hCoreGlow)"/>
+
+            <!-- Animated Cables (Top 4) -->
+            <path id="hc1" class="h-cable" d="M85,62 C85,105 180,105 180,136"/>
+            <path id="hc2" class="h-cable" d="M208,62 C208,105 240,105 240,136"/>
+            <path id="hc3" class="h-cable" d="M332,62 C332,105 300,105 300,136"/>
+            <path id="hc4" class="h-cable" d="M455,62 C455,105 360,105 360,136"/>
+
+            <!-- Animated Cables (Bottom 4) -->
+            <path id="hc5" class="h-cable" d="M85,268 C85,225 180,225 180,194"/>
+            <path id="hc6" class="h-cable" d="M208,268 C208,225 240,225 240,194"/>
+            <path id="hc7" class="h-cable" d="M332,268 C332,225 300,225 300,194"/>
+            <path id="hc8" class="h-cable" d="M455,268 C455,225 360,225 360,194"/>
+
+            <!-- Central Switch Chassis -->
+            <rect x="135" y="136" width="270" height="58" rx="14" fill="url(#hSwGrad)" stroke="rgba(34,211,238,0.55)" stroke-width="1.6"/>
+            <text x="270" y="163" text-anchor="middle" fill="#e2e8f0" font-family="Inter, sans-serif" font-weight="800" font-size="13" letter-spacing="2.2">NETSIM SW-8</text>
+            <text x="270" y="178" text-anchor="middle" fill="#7dd3fc" font-family="JetBrains Mono, monospace" font-weight="600" font-size="8.5" letter-spacing="1.4">8 x 1000BASE-T GIGABIT</text>
+
+            <!-- Switch Port LEDs -->
+            <circle cx="180" cy="144" r="3" fill="#34d399"/>
+            <circle cx="240" cy="144" r="3" fill="#34d399"/>
+            <circle cx="300" cy="144" r="3" fill="#fbbf24"/>
+            <circle cx="360" cy="144" r="3" fill="#34d399"/>
+            <circle cx="180" cy="186" r="3" fill="#34d399"/>
+            <circle cx="240" cy="186" r="3" fill="#34d399"/>
+            <circle cx="300" cy="186" r="3" fill="#34d399"/>
+            <circle cx="360" cy="186" r="3" fill="#22d3ee"/>
+
+            <!-- Top 4 Nodes -->
+            <g class="h-node" transform="translate(85,42)">
+              <rect x="-44" y="-20" width="88" height="40" rx="11"/>
+              <text y="4">PC-Alpha</text>
+            </g>
+            <g class="h-node" transform="translate(208,42)">
+              <rect x="-44" y="-20" width="88" height="40" rx="11"/>
+              <text y="4">PC-Beta</text>
+            </g>
+            <g class="h-node" transform="translate(332,42)">
+              <rect x="-48" y="-20" width="96" height="40" rx="11"/>
+              <text y="4">Laptop-G</text>
+            </g>
+            <g class="h-node" transform="translate(455,42)">
+              <rect x="-46" y="-20" width="92" height="40" rx="11"/>
+              <text y="4">Phone-D</text>
+            </g>
+
+            <!-- Bottom 4 Nodes -->
+            <g class="h-node" transform="translate(85,288)">
+              <rect x="-48" y="-20" width="96" height="40" rx="11"/>
+              <text y="4">File-Srv</text>
+            </g>
+            <g class="h-node" transform="translate(208,288)">
+              <rect x="-46" y="-20" width="92" height="40" rx="11"/>
+              <text y="4">Printer</text>
+            </g>
+            <g class="h-node" transform="translate(332,288)">
+              <rect x="-44" y="-20" width="88" height="40" rx="11"/>
+              <text y="4">CCTV-Cam</text>
+            </g>
+            <g class="h-node" transform="translate(455,288)">
+              <rect x="-46" y="-20" width="92" height="40" rx="11"/>
+              <text y="4">Gateway</text>
+            </g>
+
+            <!-- Animated Glowing Packets -->
+            <circle r="5.5" fill="#22d3ee" filter="url(#hGlow)">
+              <animateMotion dur="2.1s" repeatCount="indefinite" path="M85,62 C85,105 180,105 180,136"/>
+            </circle>
+            <circle r="5.5" fill="#34d399" filter="url(#hGlow)">
+              <animateMotion dur="2.1s" begin="1.05s" repeatCount="indefinite" path="M180,194 C180,225 85,225 85,268"/>
+            </circle>
+            <circle r="5" fill="#fbbf24" filter="url(#hGlow)">
+              <animateMotion dur="2.6s" begin="0.4s" repeatCount="indefinite" path="M332,62 C332,105 300,105 300,136"/>
+            </circle>
+            <circle r="5" fill="#a78bfa" filter="url(#hGlow)">
+              <animateMotion dur="2.4s" begin="0.8s" repeatCount="indefinite" path="M360,194 C360,225 455,225 455,268"/>
+            </circle>
+            <circle r="4.8" fill="#f472b6" filter="url(#hGlow)">
+              <animateMotion dur="2.8s" begin="1.3s" repeatCount="indefinite" path="M240,194 C240,225 208,225 208,268"/>
+            </circle>
+          </svg>
+
+          <!-- Floating Telemetry Chips -->
+          <div class="float-chip chip-1 mono">
+            <span class="chip-tag amber">ARP</span>
+            <span>Who has 192.168.1.20?</span>
+          </div>
+          <div class="float-chip chip-2 mono">
+            <span class="chip-tag green">LEARN</span>
+            <span>P1 &rarr; AA:BB:CC:00:00:01</span>
+          </div>
+
+          <div class="holo-overlay">Click to Launch Full Interactive Simulator &rarr;</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Protocol Legend Section -->
+    <section id="protocols" class="land-section">
+      <div class="sec-head">
+        <span class="sec-kicker mono">COLOR-CODED PACKET ENGINE</span>
+        <h2>Every Frame Type Visualized in Real Time</h2>
+      </div>
+      <div class="proto-grid">
+        <article class="proto-card">
+          <span class="proto-dot" style="--c:#fbbf24"></span>
+          <h3>ARP Discovery</h3>
+          <p>Broadcasts "Who has IP?" to resolve unknown hardware MAC addresses automatically.</p>
+        </article>
+        <article class="proto-card">
+          <span class="proto-dot" style="--c:#22d3ee"></span>
+          <h3>Data Frames</h3>
+          <p>Carries custom text messages directly across the switch from sender to receiver.</p>
+        </article>
+        <article class="proto-card">
+          <span class="proto-dot" style="--c:#34d399"></span>
+          <h3>ACK Confirm</h3>
+          <p>Destination replies with a green delivery acknowledgement once the payload arrives.</p>
+        </article>
+        <article class="proto-card">
+          <span class="proto-dot" style="--c:#a78bfa"></span>
+          <h3>ICMP Ping</h3>
+          <p>Sends 3 sequential echo requests and displays live round-trip latency in milliseconds.</p>
+        </article>
+        <article class="proto-card">
+          <span class="proto-dot" style="--c:#f472b6"></span>
+          <h3>LAN Broadcast</h3>
+          <p>Targets <span class="mono">FF:FF:FF:FF:FF:FF</span> to flood every connected port simultaneously.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Core Capabilities Section -->
+    <section id="features" class="land-section">
+      <div class="sec-head">
+        <span class="sec-kicker mono">CORE CAPABILITIES</span>
+        <h2>Built for Visual Learning &amp; Live Experimentation</h2>
+      </div>
+      <div class="feat-grid">
+        <article class="feat-card">
+          <div class="feat-ico cyan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 12h.01M10 12h.01M14 12h.01M18 12h.01"/></svg>
+          </div>
+          <h3>Dynamic MAC Table</h3>
+          <p>Watch the switch inspect incoming frames, learn source MAC-to-port bindings, and flash every newly learned entry.</p>
+        </article>
+
+        <article class="feat-card">
+          <div class="feat-ico green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <h3>Smart Unicast vs Flood</h3>
+          <p>Compare unknown-unicast flooding (with NIC discards shown in red) against single-port unicast forwarding.</p>
+        </article>
+
+        <article class="feat-card">
+          <div class="feat-ico violet">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <h3>Full Playback Control</h3>
+          <p>Adjust packet speed from 0.5x to 3.0x, toggle autonomous LAN traffic, pause mid-flight, or flush the MAC table anytime.</p>
+        </article>
+
+        <article class="feat-card">
+          <div class="feat-ico pink">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </div>
+          <h3>Live Telemetry &amp; Logs</h3>
+          <p>Track per-port RX/TX frame counters, switch statistics, and timestamped color-coded event logs as traffic flows.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Pre-wired LAN Fleet Section -->
+    <section id="fleet" class="land-section">
+      <div class="sec-head">
+        <span class="sec-kicker mono">PRE-WIRED LAN FLEET</span>
+        <h2>8 Endpoints Connected to NETSIM SW-8</h2>
+      </div>
+      <div class="fleet-grid">
+        <div class="fleet-item"><span class="port-tag mono">P1</span><b>PC-Alpha</b><span class="mono">192.168.1.11</span></div>
+        <div class="fleet-item"><span class="port-tag mono">P2</span><b>PC-Beta</b><span class="mono">192.168.1.12</span></div>
+        <div class="fleet-item"><span class="port-tag mono">P3</span><b>Laptop-Gamma</b><span class="mono">192.168.1.13</span></div>
+        <div class="fleet-item"><span class="port-tag mono">P4</span><b>Phone-Delta</b><span class="mono">192.168.1.14</span></div>
+        <div class="fleet-item"><span class="port-tag mono">P5</span><b>File-Server</b><span class="mono">192.168.1.20</span></div>
+        <div class="fleet-item"><span class="port-tag mono">P6</span><b>Printer-HP</b><span class="mono">192.168.1.30</span></div>
+        <div class="fleet-item"><span class="port-tag mono">P7</span><b>CCTV-Camera</b><span class="mono">192.168.1.40</span></div>
+        <div class="fleet-item"><span class="port-tag mono">P8</span><b>Gateway-Router</b><span class="mono">192.168.1.1</span></div>
+      </div>
+    </section>
+
+    <!-- Bottom CTA Banner -->
+    <section class="cta-banner">
+      <div>
+        <h2>Ready to Power On the Switch?</h2>
+        <p>Boot all 8 Gigabit links and start sending live Ethernet frames in your browser.</p>
+      </div>
+      <button type="button" class="btn-launch hero-cta" data-open-sim>
+        <span class="btn-glow"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+        <span>Open Simulator Now</span>
+      </button>
+    </section>
+
+    <footer class="foot">
+      <div class="foot-line"></div>
+      <p>Created and Designed By <strong>Abhrajyoti Dutta</strong></p>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       VIEW 2: FULL NETWORK SWITCH SIMULATOR SYSTEM
+       ========================================================= -->
+  <div id="simulatorView" class="sim-view is-hidden">
+    <header class="top">
+      <div class="brand">
+        <button type="button" id="backHomeBtn" class="btn-home" title="Back to Home Interface">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          <span>Home</span>
+        </button>
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64"><path d="M12 20h40M12 44h40M32 20v24" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="32" r="7" fill="#34d399"/></svg>
+        </div>
+        <div>
+          <h1>NetSim <span>Switch Lab</span></h1>
+          <p>Live network simulator &middot; ARP &middot; MAC learning &middot; Flooding &middot; Unicast forwarding</p>
+        </div>
+      </div>
+      <div class="status">
+        <span class="pill" id="linkPill"><i class="dot neg"></i><b id="linkCount">0/8</b> links up</span>
+        <span class="pill"><i class="dot ok"></i>1 Gbps Full-Duplex</span>
+        <span class="pill mono" id="clock">--:--:--</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card stage">
+        <div class="card-head">
+          <h2>Network Topology</h2>
+          <span class="hint">Click any device to make it the sender</span>
+        </div>
+        <svg id="net" viewBox="0 0 1000 740" role="img" aria-label="Network topology with one switch connected to eight devices">
+          <defs>
+            <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+              <feGaussianBlur stdDeviation="3.2" result="b" />
+              <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+            <linearGradient id="gSwitch" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#22305a" />
+              <stop offset="1" stop-color="#0d1527" />
+            </linearGradient>
+            <linearGradient id="gCard" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#1a2848" />
+              <stop offset="1" stop-color="#0b1325" />
+            </linearGradient>
+            <radialGradient id="gCenter" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="rgba(34,211,238,.18)" />
+              <stop offset="1" stop-color="rgba(34,211,238,0)" />
+            </radialGradient>
+          </defs>
+          <ellipse cx="500" cy="370" rx="330" ry="150" fill="url(#gCenter)" />
+          <g id="layerCloud"></g>
+          <g id="layerCables"></g>
+          <g id="layerSwitch"></g>
+          <g id="layerDevices"></g>
+          <g id="layerPackets"></g>
+          <g id="layerToasts"></g>
+        </svg>
+        <div class="legend">
+          <span><i style="background:#fbbf24"></i>ARP</span>
+          <span><i style="background:#22d3ee"></i>Data</span>
+          <span><i style="background:#34d399"></i>ACK</span>
+          <span><i style="background:#a78bfa"></i>Ping</span>
+          <span><i style="background:#f472b6"></i>Broadcast</span>
+          <span class="sep"></span>
+          <span><i class="ring-ok"></i>Accepted</span>
+          <span><i class="ring-drop"></i>NIC discarded</span>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="card">
+          <div class="card-head"><h2>Send Traffic</h2></div>
+          <div class="form">
+            <label>From
+              <select id="from"></select>
+            </label>
+            <label>To
+              <select id="to"></select>
+            </label>
+            <label class="full">Message
+              <input id="msg" type="text" maxlength="60" value="Hello from the network!" autocomplete="off" />
+            </label>
+            <div class="btns full">
+              <button id="sendBtn" class="btn primary">Send message</button>
+              <button id="pingBtn" class="btn">Ping</button>
+            </div>
+            <div class="speed full">
+              <label for="speed">Speed <b id="speedVal">1.0x</b></label>
+              <input id="speed" type="range" min="0.5" max="3" step="0.25" value="1" />
+            </div>
+            <div class="btns full">
+              <button id="autoBtn" class="btn">Auto traffic: OFF</button>
+              <button id="pauseBtn" class="btn">Pause</button>
+            </div>
+            <div class="btns full">
+              <button id="flushBtn" class="btn ghost">Flush MAC table</button>
+              <button id="resetBtn" class="btn ghost">Reset switch</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h2>Switch Statistics</h2></div>
+          <div class="stats">
+            <div><b id="stFrames">0</b><span>Frames in</span></div>
+            <div><b id="stUnicast">0</b><span>Unicast fwd</span></div>
+            <div><b id="stFlood">0</b><span>Floods</span></div>
+            <div><b id="stBcast">0</b><span>Broadcasts</span></div>
+            <div><b id="stMac">0</b><span>MACs learned</span></div>
+            <div><b id="stDrop">0</b><span>NIC discards</span></div>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <section class="panels">
+      <section class="card">
+        <div class="card-head"><h2>MAC Address Table</h2><span class="hint">learned by the switch</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Port</th><th>MAC address</th><th>Device</th><th>Frames</th></tr></thead>
+            <tbody id="macBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>Link Status</h2><span class="hint">RX / TX frames</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Port</th><th>Device</th><th>IP</th><th>Link</th><th>RX/TX</th></tr></thead>
+            <tbody id="linkBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card log-card">
+        <div class="card-head"><h2>Live Event Log</h2><button id="clearLog" class="btn tiny ghost">Clear</button></div>
+        <div id="log" class="log" aria-live="polite"></div>
+      </section>
+    </section>
+
+    <section class="card how">
+      <div class="card-head"><h2>How the switch thinks</h2></div>
+      <div class="steps">
+        <div><b>1 &middot; Learn</b><p>Every frame that enters a port teaches the switch: <em>"this source MAC lives on this port."</em></p></div>
+        <div><b>2 &middot; Look up</b><p>The switch checks its MAC table for the destination address of the frame.</p></div>
+        <div><b>3a &middot; Forward</b><p>Known destination? The frame goes out of <em>exactly one</em> port, nobody else sees it.</p></div>
+        <div><b>3b &middot; Flood</b><p>Unknown or broadcast (like ARP)? The frame goes out of every other port, and only the owner accepts it.</p></div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <div class="foot-line"></div>
+      <p>Created and Designed By <strong>Abhrajyoti Dutta</strong></p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
